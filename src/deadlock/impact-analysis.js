@@ -32,8 +32,14 @@ export const ImpactClass = Object.freeze({
  *     affected: string[]}>}}
  *   classification follows process creation order; indirectly blocked
  *   processes follow deadlock order, then BFS order.
- * @description Time O(V + E): the components of different deadlocks are
- *   disjoint, so the BFS runs do not overlap.
+ * @description With a supplied current report, time and space O(V + E + S)
+ *   over the wait-for graph. Different deadlocks have disjoint components,
+ *   so their BFS runs do not overlap. S is the total number of entries in
+ *   the returned waitChain arrays; rebuilding these can take quadratic space
+ *   and time for a long chain of dependents. When the report is omitted, add
+ *   detectDeadlocks()'s O(P + Va + Ea) time and temporary space, where P counts
+ *   all registered processes (including finished ones), and Va/Ea describe
+ *   the allocation graph. No other graph searches are performed here.
  */
 export function analyzeImpact(manager, report = detectDeadlocks(manager)) {
   const reversed = reverseGraph(report.waitForGraph);
