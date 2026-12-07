@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "bench": "node bench/run.mjs",
     "dev": "vite ui",
     "build": "vite build ui",
     "preview": "vite preview ui"

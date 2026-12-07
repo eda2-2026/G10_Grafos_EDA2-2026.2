@@ -5,9 +5,6 @@
  */
 
 /**
- * Amplia a área de desenho para manter pelo menos 64 unidades entre os centros
- * dos nós. Assim, os nós de 40 unidades e suas setas recortadas não se sobrepõem.
- * Grafos pequenos mantêm o tamanho original; desenhos maiores permitem rolagem em GraphView.
  * @param {'bipartite'|'circular'} layout
  * @param {number} processCount
  * @param {number} resourceCount

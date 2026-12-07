@@ -1,8 +1,4 @@
-/**
- * Rótulos em português para os valores produzidos pelo motor de simulação.
- * Valores desconhecidos mantêm o texto original, para que novos valores do motor
- * não impeçam o funcionamento da interface.
- */
+
 
 export const eventLabels = Object.freeze({
   PROCESS_CREATED: 'Processo criado',
