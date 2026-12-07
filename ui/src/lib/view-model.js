@@ -1,6 +1,6 @@
 /**
- * Turn SimulationEngine snapshots into nodes and edges ready to draw.
- * Pure functions: the snapshot is never changed.
+ * Converte representações de estado de SimulationEngine em nós e arestas para desenhar.
+ * As funções são puras: a representação de estado recebida não é modificada.
  */
 
 function edgeKey(source, target) {
@@ -32,9 +32,9 @@ function withReverse(edges) {
 }
 
 /**
- * Allocation graph (RAG): processes and resources, allocations (R -> P) and
- * requests (P -> R). Edges of a deadlock's allocationCycle are marked inCycle.
- * @param {object} snapshot A SimulationEngine.getSnapshot() result.
+ * Grafo de alocação (RAG): processos, recursos, alocações R -> P e solicitações P -> R.
+ * As arestas de allocationCycle de um deadlock são marcadas com inCycle.
+ * @param {object} snapshot Resultado de SimulationEngine.getSnapshot().
  * @returns {{nodes: Array<{id: string, kind: string, label: string,
  *   className: string}>, edges: Array<{source: string, target: string,
  *   kind: string, inCycle: boolean, curved: boolean}>}}
@@ -61,9 +61,9 @@ export function buildAllocationView(snapshot) {
 }
 
 /**
- * Wait-for graph (WFG): live processes only, colored by impact class.
- * @param {object} snapshot A SimulationEngine.getSnapshot() result.
- * @returns {{nodes: object[], edges: object[]}} Same shape as buildAllocationView.
+ * Grafo de espera (WFG): somente processos vivos, coloridos pela classe de impacto.
+ * @param {object} snapshot Resultado de SimulationEngine.getSnapshot().
+ * @returns {{nodes: object[], edges: object[]}} Mesmo formato de buildAllocationView.
  */
 export function buildWaitForView(snapshot) {
   const classes = classificationMap(snapshot);
@@ -86,15 +86,15 @@ export function buildWaitForView(snapshot) {
 }
 
 /**
- * @param {string|undefined} impact An ImpactClass value.
- * @returns {string} A CSS class name, e.g. "impact-deadlocked".
+ * @param {string|undefined} impact Um valor de ImpactClass.
+ * @returns {string} Nome de classe CSS, por exemplo "impact-deadlocked".
  */
 export function impactClassName(impact) {
   return `impact-${(impact ?? 'ACTIVE').toLowerCase().replaceAll('_', '-')}`;
 }
 
 /**
- * Counts shown in the metrics panel.
+ * Contagens exibidas no painel de métricas.
  * @param {object} snapshot
  * @param {object[]} history
  */
@@ -119,7 +119,7 @@ export function buildMetrics(snapshot, history) {
 }
 
 /**
- * Suggest the first identifier "<prefix><n>" (n >= 1) not used yet.
+ * Sugere o primeiro identificador "<prefix><n>" (n >= 1) que ainda não esteja em uso.
  * @param {string} prefix
  * @param {Iterable<string>} usedIds
  * @returns {string}

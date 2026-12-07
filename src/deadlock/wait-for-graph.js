@@ -1,20 +1,20 @@
 import { DirectedGraph } from '../structures/directed-graph.js';
 
 /**
- * Build the Wait-for Graph (WFG) from a Resource Allocation Graph (RAG).
+ * Constrói o grafo de espera (WFG) a partir do grafo de alocação de recursos (RAG).
  *
- * The WFG has one vertex per given process that exists in the RAG, in the
- * given order, including processes that wait for nobody. For every request
- * P -> R whose resource has an owner (R -> Q), it has the edge P -> Q: P waits
- * for Q. With single-instance resources and processes that wait for at most one
- * resource, every WFG vertex has out-degree at most 1. The RAG is not changed.
+ * O WFG contém um vértice para cada processo informado que exista no RAG, na ordem
+ * fornecida, inclusive os que não aguardam ninguém. Para cada solicitação P -> R
+ * cujo recurso tenha proprietário R -> Q, cria a aresta P -> Q: P aguarda Q.
+ * Com recursos de instância única e no máximo um pedido pendente por processo,
+ * o grau de saída de cada vértice do WFG é no máximo 1. O RAG não é modificado.
  *
- * @param {DirectedGraph} allocationGraph R -> P allocations, P -> R requests.
- * @param {Iterable<string>} processIds The process vertices of the RAG.
- * @returns {DirectedGraph} A new, independent graph containing only processes.
- * @throws {TypeError} If an argument is not a graph or iterable, or an
- *   identifier is invalid.
- * @description Time O(V + E), space O(V + E), including the result.
+ * @param {DirectedGraph} allocationGraph Alocações R -> P e solicitações P -> R.
+ * @param {Iterable<string>} processIds Vértices de processos do RAG.
+ * @returns {DirectedGraph} Novo grafo independente, contendo somente processos.
+ * @throws {TypeError} Se um argumento não for um grafo ou iterável, ou se um
+ *   identificador for inválido.
+ * @description Tempo e espaço O(V + E), incluindo o resultado.
  */
 export function buildWaitForGraph(allocationGraph, processIds) {
   if (!(allocationGraph instanceof DirectedGraph)) {
@@ -46,9 +46,9 @@ export function buildWaitForGraph(allocationGraph, processIds) {
 }
 
 /**
- * List the processes that are neither COMPLETED nor TERMINATED.
+ * Lista os processos que não estão COMPLETED nem TERMINATED.
  * @param {import('../managers/resource-manager.js').ResourceManager} manager
- * @returns {string[]} Process identifiers in creation order.
+ * @returns {string[]} Identificadores dos processos na ordem de criação.
  */
 export function getLiveProcessIds(manager) {
   return manager.getProcesses()

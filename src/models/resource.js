@@ -1,9 +1,10 @@
 /**
- * A resource with read-only descriptive attributes and fixed capacity 1.
- * Text is preserved exactly, without trimming or coercion, but empty and
- * whitespace-only strings are rejected. Types are descriptive free-form text.
- * Instances are frozen to prevent public attributes from being replaced.
- * Ownership, availability and other resource relationships are not stored here.
+ * Recurso com atributos descritivos somente para leitura e capacidade fixa em 1.
+ * Os textos são preservados exatamente, sem remoção de espaços ou coerção, mas
+ * strings vazias ou compostas apenas por espaços em branco são rejeitadas.
+ * Os tipos são textos descritivos livres. As instâncias são congeladas para impedir
+ * a substituição de atributos públicos. Não são armazenadas relações de propriedade,
+ * disponibilidade ou outras relações do recurso.
  */
 export class Resource {
   #id;
@@ -13,8 +14,8 @@ export class Resource {
 
   /**
    * @param {{id: string, name: string, type?: string}} options
-   * Capacity is fixed and is not a constructor option.
-   * @throws {TypeError} If id, name or type is not a non-empty string.
+   * A capacidade é fixa e não é uma opção do construtor.
+   * @throws {TypeError} Se id, name ou type não for uma string não vazia.
    */
   constructor({ id, name, type = 'generic' } = {}) {
     if (typeof id !== 'string' || id.trim().length === 0) {
@@ -33,28 +34,28 @@ export class Resource {
     Object.freeze(this);
   }
 
-  /** @returns {string} The immutable identifier. */
+  /** @returns {string} Identificador imutável. */
   get id() {
     return this.#id;
   }
 
-  /** @returns {string} The read-only descriptive name. */
+  /** @returns {string} Nome descritivo somente para leitura. */
   get name() {
     return this.#name;
   }
 
-  /** @returns {string} The read-only descriptive type, defaulting to generic. */
+  /** @returns {string} Tipo descritivo somente para leitura; o padrão é generic. */
   get type() {
     return this.#type;
   }
 
-  /** @returns {number} The fixed, immutable capacity of 1. */
+  /** @returns {number} Capacidade fixa e imutável igual a 1. */
   get capacity() {
     return this.#capacity;
   }
 
   /**
-   * Return a fresh, mutable value object, independent of this instance.
+   * Retorna um novo objeto de dados mutável, independente desta instância.
    * @returns {{id: string, name: string, type: string, capacity: number}}
    */
   toSnapshot() {

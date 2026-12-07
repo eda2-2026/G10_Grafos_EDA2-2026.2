@@ -28,15 +28,15 @@ function deadlockKey(deadlock) {
 }
 
 /**
- * Synchronous facade over the existing manager and deadlock modules.
- * The manager is the only source of allocation relationships. Derived analysis
- * is refreshed after every successful mutation, but resolution is explicit.
- * All public data results contain only JSON-compatible values and share no
- * mutable references with the engine. Queries do not add events.
- * Invalid operations propagate the underlying error without success events.
+ * Fachada síncrona para o gerenciador e os módulos de deadlock existentes.
+ * O gerenciador é a única fonte das relações de alocação. As análises derivadas
+ * são atualizadas após cada alteração bem-sucedida, mas a resolução é explícita.
+ * Os resultados públicos contêm somente valores compatíveis com JSON, sem
+ * referências mutáveis compartilhadas com o motor. Consultas não geram eventos.
+ * Operações inválidas propagam o erro original, sem eventos de sucesso.
  *
- * Manual operations do not advance the scenario cursor. Scenario steps call
- * these same public operations; a failed step leaves its cursor unchanged.
+ * Operações manuais não avançam o cursor do cenário. Os passos do cenário usam
+ * essas mesmas operações públicas; um passo que falha mantém o cursor inalterado.
  */
 export class SimulationEngine {
   #manager = new ResourceManager();
@@ -52,7 +52,7 @@ export class SimulationEngine {
 
   /**
    * @param {{id: string, name: string, priority?: number}} options
-   * @returns {{id: string, name: string, priority: number, state: string}} Process snapshot.
+   * @returns {{id: string, name: string, priority: number, state: string}} Representação do estado do processo.
    */
   createProcess(options) {
     const result = this.#manager.addProcess(options);
@@ -63,7 +63,7 @@ export class SimulationEngine {
 
   /**
    * @param {{id: string, name: string, type?: string}} options
-   * @returns {{id: string, name: string, type: string, capacity: number}} Resource snapshot.
+   * @returns {{id: string, name: string, type: string, capacity: number}} Representação do estado do recurso.
    */
   createResource(options) {
     const result = this.#manager.addResource(options);
@@ -75,7 +75,7 @@ export class SimulationEngine {
   /**
    * @param {string} processId
    * @param {string} resourceId
-   * @returns {{status: string, resourceId: string, ownerId: string}} The manager's request result.
+   * @returns {{status: string, resourceId: string, ownerId: string}} Resultado da solicitação no gerenciador.
    */
   requestResource(processId, resourceId) {
     const result = this.#manager.requestResource(processId, resourceId);
@@ -91,7 +91,7 @@ export class SimulationEngine {
   /**
    * @param {string} processId
    * @param {string} resourceId
-   * @returns {{resourceId: string, grantedTo: string|null}} The release and any FIFO grant.
+   * @returns {{resourceId: string, grantedTo: string|null}} Liberação e eventual concessão FIFO.
    */
   releaseResource(processId, resourceId) {
     const result = this.#manager.releaseResource(processId, resourceId);
@@ -102,7 +102,7 @@ export class SimulationEngine {
 
   /**
    * @param {string} processId
-   * @returns {{processId: string, released: string[], grants: object[]}} Completion effects.
+   * @returns {{processId: string, released: string[], grants: object[]}} Efeitos da conclusão.
    */
   completeProcess(processId) {
     const result = this.#manager.completeProcess(processId);
@@ -113,7 +113,7 @@ export class SimulationEngine {
 
   /**
    * @param {string} processId
-   * @returns {{processId: string, released: string[], grants: object[]}} Termination effects.
+   * @returns {{processId: string, released: string[], grants: object[]}} Efeitos do encerramento.
    */
   terminateProcess(processId) {
     const result = this.#manager.terminateProcess(processId);
@@ -122,24 +122,24 @@ export class SimulationEngine {
     return result;
   }
 
-  /** @returns {{vertices: string[], edges: string[][]}} Independent allocation graph data. */
+  /** @returns {{vertices: string[], edges: string[][]}} Dados independentes do grafo de alocação. */
   getAllocationGraph() {
     return graphSnapshot(this.#manager.getAllocationGraph());
   }
 
-  /** @returns {{vertices: string[], edges: string[][]}} Independent wait-for graph data. */
+  /** @returns {{vertices: string[], edges: string[][]}} Dados independentes do grafo de espera. */
   getWaitForGraph() {
     return graphSnapshot(this.#report.waitForGraph);
   }
 
-  /** @returns {object} The current detection report, with graphs converted to vertex/edge arrays. */
+  /** @returns {object} Relatório atual de detecção, com grafos convertidos em arrays de vértices e arestas. */
   detectDeadlocks() {
     return reportSnapshot(this.#report);
   }
 
   /**
    * @returns {{classification: Array<{processId: string, classification: string}>,
-   *   indirectlyBlocked: object[], byDeadlock: object[]}} The current impact report.
+   *   indirectlyBlocked: object[], byDeadlock: object[]}} Relatório atual de impacto.
    */
   analyzeImpact() {
     return structuredClone({
@@ -152,10 +152,10 @@ export class SimulationEngine {
   }
 
   /**
-   * Explicitly delegate to the existing resolver. Automatic strategies run to
-   * completion; MANUAL terminates only the specified deadlocked process.
+   * Delega explicitamente ao resolvedor existente. As estratégias automáticas são
+   * executadas até o fim; MANUAL encerra somente o participante de deadlock indicado.
    * @param {{strategy: string, processId?: string}} options
-   * @returns {object} Resolver result with JSON-compatible before/after reports.
+   * @returns {object} Resultado da resolução, com relatórios anterior e posterior compatíveis com JSON.
    */
   resolveDeadlocks(options) {
     const result = resolveManagerDeadlocks(this.#manager, options);
@@ -174,11 +174,11 @@ export class SimulationEngine {
   }
 
   /**
-   * Compare all automatic strategies using independent copies of the current
-   * live allocation state. Only the event history changes; the system and
-   * scenario cursor remain unchanged. Finished processes need not be copied:
-   * live creation order, ownership and FIFO requests fully determine recovery.
-   * @returns {Array<object>} Existing comparison metrics for each strategy.
+   * Compara todas as estratégias automáticas em cópias independentes do estado vivo
+   * atual de alocação. Somente o histórico muda; o sistema e o cursor do cenário
+   * permanecem inalterados. Processos finalizados não precisam ser copiados:
+   * a ordem de criação dos vivos, a propriedade e as solicitações FIFO determinam a recuperação.
+   * @returns {Array<object>} Métricas de comparação existentes para cada estratégia.
    */
   compareStrategies() {
     const results = compareManagerStrategies(() => this.#copyManager());
@@ -189,14 +189,14 @@ export class SimulationEngine {
   }
 
   /**
-   * Build an independent JSON-compatible system snapshot. Relationships are
-   * queried from the manager, never maintained as a second source of truth.
-   * Resources and processes include registered finished entities; graph data
-   * and impact classifications include live processes only.
+   * Monta uma representação independente do sistema, compatível com JSON.
+   * As relações são consultadas no gerenciador, sem uma segunda fonte de verdade.
+   * Os cadastros incluem processos finalizados; os dados dos grafos e as
+   * classificações de impacto consideram somente os processos vivos.
    * @returns {object} processes, resources, ownership, requests, waitQueues,
    *   allocationGraph, waitForGraph, hasDeadlock, deadlocks, deadlockedProcesses,
    *   indirectlyBlocked, waitingProcesses, classification, impactByDeadlock,
-   *   metrics and scenario. Event history is available separately.
+   *   metrics e scenario. O histórico de eventos é consultado separadamente.
    */
   getSnapshot() {
     const processes = this.#manager.getProcesses();
@@ -238,21 +238,21 @@ export class SimulationEngine {
     };
   }
 
-  /** @returns {object[]} Independent events, ordered by sequential ID. */
+  /** @returns {object[]} Eventos independentes, ordenados pelo ID sequencial. */
   getHistory() {
     return this.#events.getEvents();
   }
 
-  /** @returns {object[]} Available scenario metadata, including totalSteps. */
+  /** @returns {object[]} Metadados dos cenários disponíveis, incluindo totalSteps. */
   listScenarios() {
     return listScenarios();
   }
 
   /**
-   * Validate a scenario before clearing the previous simulation. Load at step 0
-   * with an empty system and one SCENARIO_LOADED event, without running actions.
+   * Valida o cenário antes de limpar a simulação anterior. Carrega no passo 0,
+   * com sistema vazio e um evento SCENARIO_LOADED, sem executar as ações.
    * @param {string} id
-   * @returns {object} The loaded, empty system snapshot.
+   * @returns {object} Representação do sistema vazio com o cenário carregado.
    */
   loadScenario(id) {
     const scenario = getScenario(id);
@@ -263,10 +263,10 @@ export class SimulationEngine {
   }
 
   /**
-   * Execute one scenario operation, then advance the zero-based cursor.
+   * Executa uma operação do cenário e avança o cursor iniciado em zero.
    * @returns {{operation: object, result: *, currentStep: number,
-   *   totalSteps: number, completed: boolean}|null} Null when already finished.
-   * @throws {Error} If no scenario is loaded, or the operation fails.
+   *   totalSteps: number, completed: boolean}|null} null quando já estiver concluído.
+   * @throws {Error} Se nenhum cenário estiver carregado ou se a operação falhar.
    */
   step() {
     this.#requireScenario();
@@ -285,7 +285,7 @@ export class SimulationEngine {
     });
   }
 
-  /** @returns {object} Final snapshot after synchronously executing all remaining actions. */
+  /** @returns {object} Representação final após executar sincronamente todas as ações restantes. */
   runAll() {
     this.#requireScenario();
     while (this.#currentStep < this.#scenario.operations.length) {
@@ -294,7 +294,7 @@ export class SimulationEngine {
     return this.getSnapshot();
   }
 
-  /** @returns {object|null} id, name, description, currentStep, totalSteps and completed. */
+  /** @returns {object|null} id, name, description, currentStep, totalSteps e completed. */
   getScenarioStatus() {
     if (this.#scenario === null) {
       return null;
@@ -306,13 +306,13 @@ export class SimulationEngine {
     };
   }
 
-  /** @returns {object} The current scenario reloaded at step 0 with a fresh history. */
+  /** @returns {object} Cenário atual recarregado no passo 0, com histórico novo. */
   restartScenario() {
     this.#requireScenario();
     return this.loadScenario(this.#scenario.id);
   }
 
-  /** @returns {object} An empty snapshot; clears scenario, analyses and events, restarting IDs. */
+  /** @returns {object} Representação vazia; limpa cenário, análises e eventos e reinicia os IDs. */
   reset() {
     this.#manager = new ResourceManager();
     this.#events.clear();

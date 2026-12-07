@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  bipartiteLayout, circularLayout, edgePath, selfLoopPath,
+  graphSize, bipartiteLayout, circularLayout, edgePath, selfLoopPath,
 } from '../../ui/src/lib/graph-layout.js';
+import { SimulationEngine } from '../../src/simulation/simulator.js';
+import { buildWaitForView } from '../../ui/src/lib/view-model.js';
 
 const SIZE = { width: 640, height: 300, margin: 44 };
 
@@ -96,3 +98,67 @@ test('selfLoopPath draws a curve above the node', () => {
   assert.match(path, /^M 88 84 C /);
   assert.ok(path.split(' ').map(Number).filter(Number.isFinite).some((value) => value < 50));
 });
+
+test('graphSize preserves the original area for empty, single-node and small graphs', () => {
+  for (const count of [0, 1, 8]) {
+    assert.deepEqual(graphSize('circular', count, 0, SIZE), SIZE);
+    assert.deepEqual(graphSize('bipartite', count, count, SIZE), SIZE);
+  }
+});
+
+for (const count of [15, 30, 60]) {
+  test(`Circular drawing for ${count} processes keeps nodes apart and all cycle arrows visible`, () => {
+    const ids = Array.from({ length: count }, (_, index) => `P${index + 1}`);
+    const size = graphSize('circular', count, 0, SIZE);
+    const positions = circularLayout(ids, size);
+
+    assert.ok(minimumDistance(positions) >= 64 - 1e-8);
+    for (const [index, id] of ids.entries()) {
+      const path = edgePath(positions.get(id), positions.get(ids[(index + 1) % count]), 23);
+      assert.match(path, / L /);
+      assert.doesNotMatch(path, /NaN|Infinity/);
+    }
+    for (const { x, y } of positions.values()) {
+      assert.ok(x >= size.margin && x <= size.width - size.margin);
+      assert.ok(y >= size.margin && y <= size.height - size.margin);
+    }
+  });
+}
+
+test('A real 15-process deadlock retains every edge in the expanded wait-for drawing', () => {
+  const engine = new SimulationEngine();
+  const ids = Array.from({ length: 15 }, (_, index) => `P${index + 1}`);
+  for (const [index, id] of ids.entries()) {
+    engine.createProcess({ id, name: id });
+    engine.createResource({ id: `R${index + 1}`, name: `R${index + 1}` });
+    engine.requestResource(id, `R${index + 1}`);
+  }
+  for (const [index, id] of ids.entries()) {
+    engine.requestResource(id, `R${(index + 1) % ids.length + 1}`);
+  }
+  const snapshot = engine.getSnapshot();
+  const view = buildWaitForView(snapshot);
+  const size = graphSize('circular', view.nodes.length, 0, SIZE);
+  const positions = circularLayout(view.nodes.map(node => node.id), size);
+
+  assert.equal(snapshot.deadlocks.length, 1);
+  assert.equal(view.edges.length, 15);
+  for (const edge of view.edges) {
+    assert.equal(edge.inCycle, true);
+    assert.match(edgePath(positions.get(edge.source), positions.get(edge.target), 23, edge.curved), / [LQ] /);
+  }
+});
+
+for (const [processCount, resourceCount] of [[15, 2], [2, 30]]) {
+  test(`Bipartite drawing expands for ${processCount} processes and ${resourceCount} resources`, () => {
+    const processes = Array.from({ length: processCount }, (_, index) => `P${index + 1}`);
+    const resources = Array.from({ length: resourceCount }, (_, index) => `R${index + 1}`);
+    const size = graphSize('bipartite', processCount, resourceCount, SIZE);
+    const positions = bipartiteLayout(processes, resources, size);
+
+    assert.ok(size.width > SIZE.width);
+    assert.equal(size.height, SIZE.height);
+    assert.ok(minimumDistance(positions) >= 64 - 1e-8);
+    assert.match(edgePath(positions.get(processes[0]), positions.get(resources[0]), 23), / L /);
+  });
+}

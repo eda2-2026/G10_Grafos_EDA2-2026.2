@@ -1,4 +1,4 @@
-/** The complete set of process states. All values are immutable strings. */
+/** Conjunto completo dos estados de processo. Todos os valores são strings imutáveis. */
 export const ProcessState = Object.freeze({
   ACTIVE: 'ACTIVE',
   BLOCKED: 'BLOCKED',
@@ -18,12 +18,12 @@ const allowedTransitions = {
 };
 
 /**
- * A process with read-only identity, name and priority, initially ACTIVE.
- * Text is preserved exactly, without trimming or coercion, but empty and
- * whitespace-only strings are rejected. Priority 1 is lowest and 10 highest.
- * Instances are frozen to prevent public attributes from being replaced;
- * only transitionTo() changes the private state.
- * No resource relationships or graph references are stored here.
+ * Processo com identificador, nome e prioridade somente para leitura, inicialmente ACTIVE.
+ * Os textos são preservados exatamente, sem remoção de espaços ou coerção, mas
+ * strings vazias ou compostas apenas por espaços em branco são rejeitadas.
+ * A prioridade 1 é a menor e 10 é a maior. As instâncias são congeladas para impedir
+ * a substituição de atributos públicos; somente transitionTo() muda o estado privado.
+ * Não são armazenadas relações com recursos nem referências a grafos.
  */
 export class Process {
   #id;
@@ -33,7 +33,7 @@ export class Process {
 
   /**
    * @param {{id: string, name: string, priority?: number}} options
-   * @throws {TypeError} If text is invalid or priority is not an integer 1..10.
+   * @throws {TypeError} Se um texto for inválido ou a prioridade não for um inteiro de 1 a 10.
    */
   constructor({ id, name, priority = 5 } = {}) {
     if (typeof id !== 'string' || id.trim().length === 0) {
@@ -52,34 +52,34 @@ export class Process {
     Object.freeze(this);
   }
 
-  /** @returns {string} The immutable identifier. */
+  /** @returns {string} Identificador imutável. */
   get id() {
     return this.#id;
   }
 
-  /** @returns {string} The read-only descriptive name. */
+  /** @returns {string} Nome descritivo somente para leitura. */
   get name() {
     return this.#name;
   }
 
-  /** @returns {number} The read-only priority, from 1 to 10. */
+  /** @returns {number} Prioridade somente para leitura, de 1 a 10. */
   get priority() {
     return this.#priority;
   }
 
-  /** @returns {string} The current state, changed only by transitionTo(). */
+  /** @returns {string} Estado atual, alterado somente por transitionTo(). */
   get state() {
     return this.#state;
   }
 
   /**
-   * Change state: ACTIVE -> BLOCKED, COMPLETED or TERMINATED;
-   * BLOCKED -> ACTIVE or TERMINATED. Terminal states cannot transition.
-   * A failed transition leaves the process unchanged.
-   * @param {string} nextState A ProcessState value.
+   * Altera o estado: ACTIVE -> BLOCKED, COMPLETED ou TERMINATED;
+   * BLOCKED -> ACTIVE ou TERMINATED. Estados terminais não permitem transições.
+   * Uma transição inválida deixa o processo inalterado.
+   * @param {string} nextState Um valor de ProcessState.
    * @returns {void}
-   * @throws {TypeError} If nextState is not a ProcessState value.
-   * @throws {Error} If the transition is forbidden, including self-transitions.
+   * @throws {TypeError} Se nextState não for um valor de ProcessState.
+   * @throws {Error} Se a transição for proibida, inclusive para o próprio estado.
    */
   transitionTo(nextState) {
     if (!Object.values(ProcessState).includes(nextState)) {
@@ -96,24 +96,24 @@ export class Process {
     this.#state = nextState;
   }
 
-  /** @returns {boolean} Whether the process is ACTIVE. */
+  /** @returns {boolean} Se o processo está no estado ACTIVE. */
   isActive() {
     return this.#state === ProcessState.ACTIVE;
   }
 
-  /** @returns {boolean} Whether the process is BLOCKED. */
+  /** @returns {boolean} Se o processo está no estado BLOCKED. */
   isBlocked() {
     return this.#state === ProcessState.BLOCKED;
   }
 
-  /** @returns {boolean} Whether the process is COMPLETED or TERMINATED. */
+  /** @returns {boolean} Se o processo está no estado COMPLETED ou TERMINATED. */
   isFinished() {
     return this.#state === ProcessState.COMPLETED
       || this.#state === ProcessState.TERMINATED;
   }
 
   /**
-   * Return a fresh, mutable value object, independent of this instance.
+   * Retorna um novo objeto de dados mutável, independente desta instância.
    * @returns {{id: string, name: string, priority: number, state: string}}
    */
   toSnapshot() {

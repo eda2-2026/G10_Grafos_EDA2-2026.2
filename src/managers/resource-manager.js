@@ -2,29 +2,29 @@ import { DirectedGraph } from '../structures/directed-graph.js';
 import { Process, ProcessState } from '../models/process.js';
 import { Resource } from '../models/resource.js';
 
-/** The possible outcomes of a resource request. All values are immutable. */
+/** Resultados possíveis de uma solicitação de recurso. Todos os valores são imutáveis. */
 export const RequestResult = Object.freeze({
   GRANTED: 'GRANTED',
   WAITING: 'WAITING',
 });
 
 /**
- * Manages processes competing for single-instance resources and keeps the
- * Resource Allocation Graph (RAG) up to date.
+ * Gerencia processos que disputam recursos de instância única e mantém atualizado
+ * o grafo de alocação de recursos (RAG).
  *
- * Both processes and resources are vertices, and identifiers are unique across
- * both kinds. An edge R -> P means R is allocated to P; an edge P -> R means P
- * is waiting for R. The graph is the only source of ownership and requests.
- * Per-resource FIFO queues store only the arrival order of the waiting
- * processes and always match the P -> R edges.
+ * Processos e recursos são vértices, com identificadores únicos entre as duas categorias.
+ * Uma aresta R -> P indica que R está alocado a P; P -> R indica que P aguarda R.
+ * O grafo é a única fonte de verdade para propriedade e solicitações. As filas FIFO
+ * por recurso armazenam somente a ordem de chegada dos processos em espera e
+ * correspondem sempre às arestas P -> R.
  *
- * A BLOCKED process cannot act, so it waits for at most one resource. Finished
- * processes (COMPLETED or TERMINATED) release everything and leave the graph,
- * but remain queryable and keep their identifier reserved.
+ * Um processo BLOCKED não pode agir e, portanto, aguarda no máximo um recurso.
+ * Processos finalizados (COMPLETED ou TERMINATED) liberam tudo e saem do grafo,
+ * mas continuam disponíveis para consulta e mantêm seus identificadores reservados.
  *
- * Unknown identifiers and forbidden operations throw Error; invalid entity
- * attributes throw the TypeError raised by the models. Failed operations leave
- * the manager unchanged. Queries return snapshots and fresh collections.
+ * Identificadores desconhecidos e operações proibidas lançam Error; atributos inválidos
+ * propagam o TypeError dos modelos. Operações que falham não alteram o gerenciador.
+ * As consultas retornam representações de estado e coleções novas.
  */
 export class ResourceManager {
   #graph = new DirectedGraph();
@@ -33,11 +33,11 @@ export class ResourceManager {
   #waitQueues = new Map();
 
   /**
-   * Register a new ACTIVE process.
+   * Cadastra um novo processo no estado ACTIVE.
    * @param {{id: string, name: string, priority?: number}} options
    * @returns {{id: string, name: string, priority: number, state: string}}
-   * @throws {TypeError} If the attributes are invalid.
-   * @throws {Error} If the identifier is already used by any entity.
+   * @throws {TypeError} Se os atributos forem inválidos.
+   * @throws {Error} Se o identificador já estiver em uso por alguma entidade.
    */
   addProcess(options) {
     const process = new Process(options);
@@ -48,11 +48,11 @@ export class ResourceManager {
   }
 
   /**
-   * Register a new, available resource with an empty wait queue.
+   * Cadastra um novo recurso disponível, com fila de espera vazia.
    * @param {{id: string, name: string, type?: string}} options
    * @returns {{id: string, name: string, type: string, capacity: number}}
-   * @throws {TypeError} If the attributes are invalid.
-   * @throws {Error} If the identifier is already used by any entity.
+   * @throws {TypeError} Se os atributos forem inválidos.
+   * @throws {Error} Se o identificador já estiver em uso por alguma entidade.
    */
   addResource(options) {
     const resource = new Resource(options);
@@ -64,16 +64,16 @@ export class ResourceManager {
   }
 
   /**
-   * Request a resource for an ACTIVE process. A free resource is allocated
-   * (R -> P). A resource held by another process makes the requester wait:
-   * it is BLOCKED, gains the edge P -> R and joins the end of the queue.
+   * Solicita um recurso para um processo ACTIVE. Um recurso livre é alocado (R -> P).
+   * Se estiver com outro processo, o solicitante passa a BLOCKED, recebe a aresta
+   * P -> R e entra no final da fila de espera.
    * @param {string} processId
    * @param {string} resourceId
    * @returns {{status: string, resourceId: string, ownerId: string}}
-   *   ownerId is the requester when granted, otherwise the current owner.
-   * @throws {Error} If an entity is unknown, the process is not ACTIVE or it
-   *   already holds the resource.
-   * @description Time O(1).
+   *   ownerId é o solicitante quando há concessão; caso contrário, é o proprietário atual.
+   * @throws {Error} Se uma entidade for desconhecida, o processo não estiver ACTIVE ou
+   *   já possuir o recurso.
+   * @description Tempo O(1).
    */
   requestResource(processId, resourceId) {
     const process = this.#requireActiveProcess(processId);
@@ -95,14 +95,14 @@ export class ResourceManager {
   }
 
   /**
-   * Release a resource held by an ACTIVE process. If processes are waiting,
-   * the first one in the queue receives it and becomes ACTIVE.
+   * Libera um recurso de um processo ACTIVE. Se houver espera, o primeiro processo
+   * da fila recebe o recurso e passa para ACTIVE.
    * @param {string} processId
    * @param {string} resourceId
    * @returns {{resourceId: string, grantedTo: string|null}}
-   * @throws {Error} If an entity is unknown, the process is not ACTIVE or it
-   *   does not hold the resource.
-   * @description Time O(q), where q is the queue length.
+   * @throws {Error} Se uma entidade for desconhecida, o processo não estiver ACTIVE ou
+   *   não possuir o recurso.
+   * @description Tempo O(q), sendo q o tamanho da fila.
    */
   releaseResource(processId, resourceId) {
     this.#requireActiveProcess(processId);
@@ -117,13 +117,13 @@ export class ResourceManager {
   }
 
   /**
-   * Finish an ACTIVE process normally: release all its resources (handing
-   * each one to its next waiter), mark it COMPLETED and remove its vertex.
+   * Conclui normalmente um processo ACTIVE: libera todos os seus recursos,
+   * repassando cada um ao próximo da fila, muda o estado para COMPLETED e remove o vértice.
    * @param {string} processId
    * @returns {{processId: string, released: string[],
    *   grants: Array<{resourceId: string, processId: string}>}}
-   * @throws {Error} If the process is unknown or not ACTIVE.
-   * @description Time O(V + E) for the graph operations.
+   * @throws {Error} Se o processo for desconhecido ou não estiver ACTIVE.
+   * @description Tempo O(V + E) para as operações no grafo.
    */
   completeProcess(processId) {
     this.#requireActiveProcess(processId);
@@ -131,14 +131,14 @@ export class ResourceManager {
   }
 
   /**
-   * Forcibly end an ACTIVE or BLOCKED process. A BLOCKED process first leaves
-   * its wait queue; then all its resources are released and handed over, it
-   * is marked TERMINATED and its vertex is removed.
+   * Encerra forçadamente um processo ACTIVE ou BLOCKED. Um processo BLOCKED sai
+   * primeiro de sua fila; depois libera e repassa seus recursos, muda para TERMINATED
+   * e tem seu vértice removido.
    * @param {string} processId
    * @returns {{processId: string, released: string[],
    *   grants: Array<{resourceId: string, processId: string}>}}
-   * @throws {Error} If the process is unknown or already finished.
-   * @description Time O(V + E) for the graph operations.
+   * @throws {Error} Se o processo for desconhecido ou já estiver finalizado.
+   * @description Tempo O(V + E) para as operações no grafo.
    */
   terminateProcess(processId) {
     const process = this.#requireProcess(processId);
@@ -161,7 +161,7 @@ export class ResourceManager {
   /**
    * @param {string} processId
    * @returns {{id: string, name: string, priority: number, state: string}}
-   * @throws {Error} If the process is unknown.
+   * @throws {Error} Se o processo for desconhecido.
    */
   getProcess(processId) {
     return this.#requireProcess(processId).toSnapshot();
@@ -170,26 +170,26 @@ export class ResourceManager {
   /**
    * @param {string} resourceId
    * @returns {{id: string, name: string, type: string, capacity: number}}
-   * @throws {Error} If the resource is unknown.
+   * @throws {Error} Se o recurso for desconhecido.
    */
   getResource(resourceId) {
     return this.#requireResource(resourceId).toSnapshot();
   }
 
-  /** @returns {Array<object>} Snapshots of all processes, in creation order. */
+  /** @returns {Array<object>} Representações de estado de todos os processos, na ordem de criação. */
   getProcesses() {
     return [...this.#processes.values()].map((process) => process.toSnapshot());
   }
 
-  /** @returns {Array<object>} Snapshots of all resources, in creation order. */
+  /** @returns {Array<object>} Representações de estado de todos os recursos, na ordem de criação. */
   getResources() {
     return [...this.#resources.values()].map((resource) => resource.toSnapshot());
   }
 
   /**
    * @param {string} resourceId
-   * @returns {string|null} The process holding the resource, or null.
-   * @throws {Error} If the resource is unknown.
+   * @returns {string|null} Processo que possui o recurso, ou null.
+   * @throws {Error} Se o recurso for desconhecido.
    */
   getOwner(resourceId) {
     this.#requireResource(resourceId);
@@ -198,8 +198,8 @@ export class ResourceManager {
 
   /**
    * @param {string} resourceId
-   * @returns {boolean} Whether no process holds the resource.
-   * @throws {Error} If the resource is unknown.
+   * @returns {boolean} Se nenhum processo possui o recurso.
+   * @throws {Error} Se o recurso for desconhecido.
    */
   isAvailable(resourceId) {
     return this.getOwner(resourceId) === null;
@@ -207,9 +207,9 @@ export class ResourceManager {
 
   /**
    * @param {string} processId
-   * @returns {string[]} Resources held by the process, in creation order.
-   * @throws {Error} If the process is unknown.
-   * @description Time O(R).
+   * @returns {string[]} Recursos adquiridos pelo processo, na ordem de criação.
+   * @throws {Error} Se o processo for desconhecido.
+   * @description Tempo O(R).
    */
   getHeldResources(processId) {
     this.#requireProcess(processId);
@@ -218,8 +218,8 @@ export class ResourceManager {
 
   /**
    * @param {string} processId
-   * @returns {string|null} The resource the process waits for, or null.
-   * @throws {Error} If the process is unknown.
+   * @returns {string|null} Recurso que o processo aguarda, ou null.
+   * @throws {Error} Se o processo for desconhecido.
    */
   getRequestedResource(processId) {
     this.#requireProcess(processId);
@@ -228,8 +228,8 @@ export class ResourceManager {
 
   /**
    * @param {string} resourceId
-   * @returns {string[]} A copy of the waiting processes, first in line first.
-   * @throws {Error} If the resource is unknown.
+   * @returns {string[]} Cópia da fila de espera, com o primeiro da fila no início.
+   * @throws {Error} Se o recurso for desconhecido.
    */
   getWaitQueue(resourceId) {
     this.#requireResource(resourceId);
@@ -237,8 +237,8 @@ export class ResourceManager {
   }
 
   /**
-   * @returns {DirectedGraph} An independent copy of the allocation graph.
-   * @description Time O(V + E).
+   * @returns {DirectedGraph} Cópia independente do grafo de alocação.
+   * @description Tempo O(V + E).
    */
   getAllocationGraph() {
     const copy = new DirectedGraph();

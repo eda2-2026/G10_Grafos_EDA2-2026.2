@@ -20,7 +20,7 @@ function stateOf(manager, processId) {
   return manager.getProcess(processId).state;
 }
 
-/** Check that queues, edges, owners and states are mutually consistent. */
+/** Verifica a consistência entre filas, arestas, proprietários e estados. */
 function assertInvariants(manager) {
   const graph = manager.getAllocationGraph();
   const resourceIds = new Set(manager.getResources().map(({ id }) => id));

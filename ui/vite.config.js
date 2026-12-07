@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 
 const projectRoot = fileURLToPath(new URL('..', import.meta.url));
 
-// The interface imports the simulation core directly from ../src.
+// A interface importa o núcleo de simulação diretamente de ../src.
 export default defineConfig({
   plugins: [react()],
   server: { fs: { allow: [projectRoot] } },

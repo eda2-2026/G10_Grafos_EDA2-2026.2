@@ -1,7 +1,7 @@
 import { ResourceManager } from '../managers/resource-manager.js';
 import { detectDeadlocks } from './deadlock-detector.js';
 
-/** Deadlock recovery strategies. All values are immutable. */
+/** Estratégias de recuperação de deadlocks. Todos os valores são imutáveis. */
 export const ResolutionStrategy = Object.freeze({
   MANUAL: 'MANUAL',
   LOWEST_PRIORITY: 'LOWEST_PRIORITY',
@@ -16,17 +16,17 @@ const automaticStrategies = [
 ];
 
 /**
- * Choose which process of one deadlock to terminate, heuristically.
- * LOWEST_PRIORITY picks the lowest priority, FEWEST_RESOURCES the fewest held
- * resources and MOST_RECENT the last created process. Ties go to the most
- * recently created process, which has the least work to lose.
+ * Escolhe, por heurística, qual processo de um deadlock deve ser encerrado.
+ * LOWEST_PRIORITY escolhe a menor prioridade; FEWEST_RESOURCES, a menor quantidade
+ * de recursos adquiridos; MOST_RECENT, o processo criado por último. Empates são
+ * resolvidos pelo processo mais recente, considerado o que tem menos trabalho a perder.
  *
  * @param {ResourceManager} manager
- * @param {{processes: string[]}} deadlock A deadlock from detectDeadlocks().
- * @param {string} strategy An automatic ResolutionStrategy value.
- * @returns {string} The victim's identifier.
- * @throws {TypeError} If the strategy is not automatic.
- * @description Time O(P + R·k) for P processes, R resources and a cycle of k.
+ * @param {{processes: string[]}} deadlock Um deadlock retornado por detectDeadlocks().
+ * @param {string} strategy Um valor automático de ResolutionStrategy.
+ * @returns {string} Identificador do processo escolhido.
+ * @throws {TypeError} Se a estratégia não for automática.
+ * @description Tempo O(P + R·k), com P processos, R recursos e um ciclo de k processos.
  */
 export function chooseVictim(manager, deadlock, strategy) {
   if (!automaticStrategies.includes(strategy)) {
@@ -59,14 +59,14 @@ export function chooseVictim(manager, deadlock, strategy) {
 }
 
 /**
- * Recover from deadlocks by terminating processes. Termination releases the
- * victim's resources and hands each one to its next waiter, which re-evaluates
- * the pending requests; deadlocks are then detected again.
+ * Recupera o sistema de deadlocks encerrando processos. O encerramento libera
+ * os recursos do processo escolhido e os repassa aos próximos das filas, atendendo
+ * as solicitações pendentes; os deadlocks são então detectados novamente.
  *
- * Automatic strategies repeat rounds until no deadlock remains, terminating
- * one victim per deadlock in each round. The loop always ends, because every
- * round terminates at least one process. MANUAL terminates only the given
- * deadlocked process and detects once more; other deadlocks may remain.
+ * As estratégias automáticas repetem rodadas até não restar deadlock, encerrando
+ * um participante por deadlock a cada rodada. O laço termina porque toda rodada
+ * encerra pelo menos um processo. MANUAL encerra somente o processo indicado e
+ * detecta novamente; outros deadlocks podem permanecer.
  *
  * @param {ResourceManager} manager
  * @param {{strategy: string, processId?: string}} options
@@ -74,10 +74,10 @@ export function chooseVictim(manager, deadlock, strategy) {
  *   steps: Array<{round: number, victim: string, deadlockProcesses: string[],
  *     released: string[], grants: Array<{resourceId: string, processId: string}>}>,
  *   terminated: string[], before: object, after: object}}
- *   before and after are detectDeadlocks() reports.
- * @throws {TypeError} If the strategy is invalid.
- * @throws {Error} If MANUAL gets no process, an unknown one or one outside
- *   every deadlock.
+ *   before e after são relatórios de detectDeadlocks().
+ * @throws {TypeError} Se a estratégia for inválida.
+ * @throws {Error} Se MANUAL não receber um processo, receber um desconhecido ou
+ *   um processo que não participe de nenhum deadlock.
  */
 export function resolveDeadlocks(manager, { strategy, processId } = {}) {
   if (!Object.values(ResolutionStrategy).includes(strategy)) {
@@ -122,14 +122,14 @@ export function resolveDeadlocks(manager, { strategy, processId } = {}) {
 }
 
 /**
- * Run every automatic strategy on its own fresh copy of a scenario and
- * summarize the cost of each recovery.
+ * Executa cada estratégia automática em uma cópia nova e independente do cenário
+ * e resume o custo de cada recuperação.
  *
- * @param {() => ResourceManager} createScenario Builds a new manager with the
- *   same scenario on every call.
+ * @param {() => ResourceManager} createScenario Cria um novo gerenciador com
+ *   o mesmo cenário a cada chamada.
  * @returns {Array<{strategy: string, terminated: string[],
  *   terminatedCount: number, priorityLost: number, resourcesReleased: number}>}
- * @throws {TypeError} If the factory does not return a ResourceManager.
+ * @throws {TypeError} Se a função de criação não retornar um ResourceManager.
  */
 export function compareStrategies(createScenario) {
   return automaticStrategies.map((strategy) => {

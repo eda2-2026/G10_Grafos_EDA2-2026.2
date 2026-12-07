@@ -1,22 +1,22 @@
 /**
- * A directed, unweighted graph backed by an adjacency list.
+ * Grafo direcionado e não ponderado, representado por lista de adjacência.
  *
- * Vertex identifiers must be strings containing at least one non-whitespace
- * character. Identifiers are preserved exactly, without trimming or coercion.
- * Invalid identifiers throw TypeError. Operations requiring an existing vertex
- * throw Error when it is absent; existence queries return false instead.
- * Duplicate vertices and edges are ignored. Mutations return whether the graph
- * changed. Queries return independent arrays in insertion order; edges are
- * grouped by source vertex. Self-loops and cycles are allowed.
+ * Os identificadores devem ser strings com pelo menos um caractere que não seja
+ * espaço em branco. São preservados exatamente, sem remoção de espaços ou coerção.
+ * Identificadores inválidos lançam TypeError. Operações que exigem um vértice
+ * existente lançam Error quando ele está ausente; consultas de existência retornam false.
+ * Vértices e arestas duplicados são ignorados. As alterações informam se o grafo
+ * mudou. As consultas retornam arrays independentes na ordem de inserção, com
+ * arestas agrupadas pelo vértice de origem. Laços e ciclos são permitidos.
  */
 export class DirectedGraph {
   #adjacencyList = new Map();
 
   /**
-   * Add a vertex without edges.
+   * Adiciona um vértice sem arestas.
    * @param {string} vertex
-   * @returns {boolean} Whether the vertex was added.
-   * @throws {TypeError} If the identifier is invalid.
+   * @returns {boolean} Se o vértice foi adicionado.
+   * @throws {TypeError} Se o identificador for inválido.
    */
   addVertex(vertex) {
     this.#validateVertex(vertex);
@@ -30,11 +30,11 @@ export class DirectedGraph {
   }
 
   /**
-   * Remove an existing vertex and all incoming and outgoing edges.
+   * Remove um vértice existente e todas as suas arestas de entrada e saída.
    * @param {string} vertex
-   * @returns {boolean} True after the vertex is removed.
-   * @throws {TypeError} If the identifier is invalid.
-   * @throws {Error} If the vertex does not exist.
+   * @returns {boolean} true após remover o vértice.
+   * @throws {TypeError} Se o identificador for inválido.
+   * @throws {Error} Se o vértice não existir.
    */
   removeVertex(vertex) {
     this.#requireVertex(vertex);
@@ -48,12 +48,12 @@ export class DirectedGraph {
   }
 
   /**
-   * Add an edge between existing vertices, without creating vertices.
+   * Adiciona uma aresta entre vértices existentes, sem criar vértices.
    * @param {string} source
    * @param {string} target
-   * @returns {boolean} Whether the edge was added; false for a duplicate.
-   * @throws {TypeError} If an identifier is invalid.
-   * @throws {Error} If either vertex does not exist.
+   * @returns {boolean} Se a aresta foi adicionada; false em caso de duplicação.
+   * @throws {TypeError} Se algum identificador for inválido.
+   * @throws {Error} Se algum dos vértices não existir.
    */
   addEdge(source, target) {
     const neighbors = this.#requireVertex(source);
@@ -68,12 +68,12 @@ export class DirectedGraph {
   }
 
   /**
-   * Remove an edge between existing vertices.
+   * Remove uma aresta entre vértices existentes.
    * @param {string} source
    * @param {string} target
-   * @returns {boolean} Whether the edge existed and was removed.
-   * @throws {TypeError} If an identifier is invalid.
-   * @throws {Error} If either vertex does not exist.
+   * @returns {boolean} Se a aresta existia e foi removida.
+   * @throws {TypeError} Se algum identificador for inválido.
+   * @throws {Error} Se algum dos vértices não existir.
    */
   removeEdge(source, target) {
     const neighbors = this.#requireVertex(source);
@@ -82,10 +82,10 @@ export class DirectedGraph {
   }
 
   /**
-   * Check for a vertex; a valid but absent identifier returns false.
+   * Verifica a existência de um vértice; um identificador válido ausente retorna false.
    * @param {string} vertex
    * @returns {boolean}
-   * @throws {TypeError} If the identifier is invalid.
+   * @throws {TypeError} Se o identificador for inválido.
    */
   hasVertex(vertex) {
     this.#validateVertex(vertex);
@@ -93,11 +93,11 @@ export class DirectedGraph {
   }
 
   /**
-   * Check for an edge; an absent source or target returns false.
+   * Verifica a existência de uma aresta; origem ou destino ausente retorna false.
    * @param {string} source
    * @param {string} target
    * @returns {boolean}
-   * @throws {TypeError} If an identifier is invalid.
+   * @throws {TypeError} Se algum identificador for inválido.
    */
   hasEdge(source, target) {
     this.#validateVertex(source);
@@ -106,24 +106,24 @@ export class DirectedGraph {
   }
 
   /**
-   * Copy an existing vertex's outgoing neighbors in insertion order.
+   * Copia os vizinhos de saída de um vértice existente na ordem de inserção.
    * @param {string} vertex
    * @returns {string[]}
-   * @throws {TypeError} If the identifier is invalid.
-   * @throws {Error} If the vertex does not exist.
+   * @throws {TypeError} Se o identificador for inválido.
+   * @throws {Error} Se o vértice não existir.
    */
   getNeighbors(vertex) {
     return [...this.#requireVertex(vertex)];
   }
 
-  /** @returns {string[]} A copy of all vertices in insertion order. */
+  /** @returns {string[]} Cópia de todos os vértices na ordem de inserção. */
   getVertices() {
     return [...this.#adjacencyList.keys()];
   }
 
   /**
-   * Copy all edges as [source, target] pairs, grouped by source insertion order
-   * and then by outgoing neighbor insertion order. Each pair is a new array.
+   * Copia todas as arestas como pares [source, target], agrupados pela ordem de
+   * inserção da origem e, depois, dos vizinhos de saída. Cada par é um novo array.
    * @returns {Array<[string, string]>}
    */
   getEdges() {
@@ -138,12 +138,12 @@ export class DirectedGraph {
     return edges;
   }
 
-  /** @returns {number} The number of vertices, including isolated ones. */
+  /** @returns {number} Quantidade de vértices, incluindo os isolados. */
   vertexCount() {
     return this.#adjacencyList.size;
   }
 
-  /** @returns {number} The number of edges, counting each self-loop once. */
+  /** @returns {number} Quantidade de arestas, contando cada laço uma vez. */
   edgeCount() {
     let count = 0;
 

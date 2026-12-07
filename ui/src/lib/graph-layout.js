@@ -1,10 +1,40 @@
 /**
- * Deterministic graph layouts for the SVG views. Positions depend only on the
- * order of the identifiers, so the drawing never jumps between renders.
+ * Posicionamentos determinísticos de grafos para as visualizações SVG.
+ * As posições dependem somente da ordem dos identificadores, evitando mudanças
+ * inesperadas no desenho entre renderizações.
  */
 
 /**
- * Spread values evenly across a span, centered when there is only one.
+ * Amplia a área de desenho para manter pelo menos 64 unidades entre os centros
+ * dos nós. Assim, os nós de 40 unidades e suas setas recortadas não se sobrepõem.
+ * Grafos pequenos mantêm o tamanho original; desenhos maiores permitem rolagem em GraphView.
+ * @param {'bipartite'|'circular'} layout
+ * @param {number} processCount
+ * @param {number} resourceCount
+ * @param {{width: number, height: number, margin: number}} baseSize
+ * @returns {{width: number, height: number, margin: number}}
+ */
+export function graphSize(layout, processCount, resourceCount, baseSize) {
+  const spacing = 64;
+  const { width, height, margin } = baseSize;
+
+  if (layout === 'bipartite') {
+    const columns = Math.max(processCount, resourceCount);
+    return {
+      width: Math.max(width, 2 * margin + Math.max(0, columns - 1) * spacing),
+      height,
+      margin,
+    };
+  }
+
+  // Centros vizinhos em um círculo ficam separados por 2 * radius * sin(pi / n).
+  const radius = processCount > 1 ? spacing / (2 * Math.sin(Math.PI / processCount)) : 0;
+  const diameter = Math.ceil(2 * (radius + margin));
+  return { width: Math.max(width, diameter), height: Math.max(height, diameter), margin };
+}
+
+/**
+ * Distribui valores uniformemente em um intervalo e centraliza quando há apenas um.
  * @param {number} count
  * @param {number} start
  * @param {number} end
@@ -18,7 +48,7 @@ function spread(count, start, end) {
 }
 
 /**
- * Processes on the top row and resources on the bottom row, in the given order.
+ * Posiciona processos na linha superior e recursos na inferior, na ordem fornecida.
  * @param {string[]} processIds
  * @param {string[]} resourceIds
  * @param {{width: number, height: number, margin: number}} size
@@ -41,7 +71,7 @@ export function bipartiteLayout(processIds, resourceIds, { width, height, margin
 }
 
 /**
- * Vertices on a circle, clockwise from the top, in the given order.
+ * Distribui os vértices em círculo, no sentido horário a partir do topo, na ordem fornecida.
  * @param {string[]} ids
  * @param {{width: number, height: number, margin: number}} size
  * @returns {Map<string, {x: number, y: number}>}
@@ -65,14 +95,14 @@ export function circularLayout(ids, { width, height, margin }) {
 }
 
 /**
- * SVG path for an arrow between two node centers, trimmed to the node borders.
- * Curved edges bend to the left of their direction, so an edge and its
- * opposite (A -> B and B -> A) never overlap.
+ * Caminho SVG de uma seta entre centros de nós, recortado nas bordas dos nós.
+ * As arestas curvas se desviam à esquerda de seu sentido, impedindo a sobreposição
+ * de arestas opostas, como A -> B e B -> A.
  * @param {{x: number, y: number}} from
  * @param {{x: number, y: number}} to
- * @param {number} radius Distance from a center to where the arrow starts or ends.
+ * @param {number} radius Distância do centro ao início ou ao fim da seta.
  * @param {boolean} [curved=false]
- * @returns {string} An SVG path "d" attribute.
+ * @returns {string} Valor do atributo SVG "d" de um caminho.
  */
 export function edgePath(from, to, radius, curved = false) {
   const dx = to.x - from.x;
@@ -104,7 +134,7 @@ export function edgePath(from, to, radius, curved = false) {
 }
 
 /**
- * SVG path for a self-loop drawn above a node.
+ * Caminho SVG de um laço desenhado acima do nó.
  * @param {{x: number, y: number}} center
  * @param {number} radius
  * @returns {string}

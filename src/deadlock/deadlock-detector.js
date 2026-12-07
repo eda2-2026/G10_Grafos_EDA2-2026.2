@@ -2,13 +2,13 @@ import { findCycles } from '../algorithms/cycle-detection.js';
 import { buildWaitForGraph, getLiveProcessIds } from './wait-for-graph.js';
 
 /**
- * Detect deadlocks as cycles of the wait-for graph built from the manager's
- * allocation graph. The manager is not changed.
+ * Detecta deadlocks como ciclos do grafo de espera construído a partir do grafo
+ * de alocação do gerenciador. O gerenciador não é modificado.
  *
- * Each deadlock lists its processes in cycle order (each waits for the next,
- * the last waits for the first), the resource each one waits for, and the
- * same cycle in the allocation graph, closed by repeating its first process.
- * Processes that only depend on a deadlock are not part of it.
+ * Cada deadlock lista seus processos na ordem do ciclo: cada um aguarda o próximo,
+ * e o último aguarda o primeiro. Também lista os recursos solicitados e o mesmo
+ * ciclo no grafo de alocação, fechado pela repetição do primeiro processo.
+ * Processos que apenas dependem de um deadlock não são seus participantes.
  *
  * @param {import('../managers/resource-manager.js').ResourceManager} manager
  * @returns {{hasDeadlock: boolean,
@@ -17,8 +17,8 @@ import { buildWaitForGraph, getLiveProcessIds } from './wait-for-graph.js';
  *   deadlockedProcesses: string[],
  *   waitForGraph: import('../structures/directed-graph.js').DirectedGraph,
  *   metrics: {visitedCount: number, examinedEdges: number}}}
- *   deadlockedProcesses follows process creation order.
- * @description Time O(V + E) over the allocation graph.
+ *   deadlockedProcesses segue a ordem de criação dos processos.
+ * @description Tempo O(V + E) sobre o grafo de alocação.
  */
 export function detectDeadlocks(manager) {
   const processIds = getLiveProcessIds(manager);

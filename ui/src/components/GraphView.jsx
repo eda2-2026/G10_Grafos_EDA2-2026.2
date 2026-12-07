@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { bipartiteLayout, circularLayout, edgePath, selfLoopPath } from '../lib/graph-layout.js';
+import { graphSize, bipartiteLayout, circularLayout, edgePath, selfLoopPath } from '../lib/graph-layout.js';
 import { impactLabel } from '../lib/labels.js';
 
 const SIZE = { width: 640, height: 300, margin: 44 };
@@ -21,9 +21,10 @@ export default function GraphView({ title, caption, view, layout, legend }) {
   const markerId = useId().replaceAll(':', '');
   const processIds = view.nodes.filter(({ kind }) => kind === 'process').map(({ id }) => id);
   const resourceIds = view.nodes.filter(({ kind }) => kind === 'resource').map(({ id }) => id);
+  const size = graphSize(layout, processIds.length, resourceIds.length, SIZE);
   const positions = layout === 'bipartite'
-    ? bipartiteLayout(processIds, resourceIds, SIZE)
-    : circularLayout(processIds, SIZE);
+    ? bipartiteLayout(processIds, resourceIds, size)
+    : circularLayout(processIds, size);
   const description = view.edges.length === 0
     ? 'Sem arestas.'
     : `Arestas: ${view.edges.map(({ source, target }) => `${source} para ${target}`).join('; ')}.`;
@@ -35,11 +36,18 @@ export default function GraphView({ title, caption, view, layout, legend }) {
         <p>{caption}</p>
       </figcaption>
 
-      <div className="graph-canvas">
+      <div className={`graph-canvas${view.nodes.length === 0 ? ' graph-canvas-empty' : ''}`}>
         {view.nodes.length === 0 ? (
           <p className="empty graph-empty">O grafo aparece aqui quando houver processos ou recursos.</p>
         ) : (
-          <svg viewBox={`0 0 ${SIZE.width} ${SIZE.height}`} role="img" aria-label={`${title}. ${description}`}>
+          <svg
+            viewBox={`0 0 ${size.width} ${size.height}`}
+            width={size.width}
+            height={size.height}
+            style={{ minWidth: size.width > SIZE.width ? size.width : undefined }}
+            role="img"
+            aria-label={`${title}. ${description}`}
+          >
             <defs>
               {['plain', 'cycle'].map((variant) => (
                 <marker

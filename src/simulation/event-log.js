@@ -1,4 +1,4 @@
-/** Event types emitted by SimulationEngine, in operation order. */
+/** Tipos de eventos emitidos por SimulationEngine, na ordem das operações. */
 export const EventType = Object.freeze({
   PROCESS_CREATED: 'PROCESS_CREATED',
   RESOURCE_CREATED: 'RESOURCE_CREATED',
@@ -16,21 +16,21 @@ export const EventType = Object.freeze({
 });
 
 /**
- * An in-memory, deterministic event history. No clock or persistence is used.
- * Data must be structured-cloneable; the engine supplies JSON-compatible data.
- * All inputs and returned events are copied. Failed records consume no ID.
+ * Histórico determinístico de eventos em memória, sem relógio nem persistência.
+ * Os dados devem ser compatíveis com structuredClone; o motor fornece dados JSON.
+ * Todas as entradas e os eventos retornados são copiados. Falhas não consomem IDs.
  */
 export class EventLog {
   #events = [];
   #nextId = 1;
 
   /**
-   * @param {string} type A non-empty event type.
-   * @param {string} description A non-empty description.
-   * @param {*} [data={}] Independent operation data.
+   * @param {string} type Tipo de evento não vazio.
+   * @param {string} description Descrição não vazia.
+   * @param {*} [data={}] Dados independentes da operação.
    * @returns {{id: number, type: string, description: string, data: *}}
-   * @throws {TypeError} If type or description is invalid.
-   * @throws {Error} If data cannot be cloned.
+   * @throws {TypeError} Se type ou description for inválido.
+   * @throws {Error} Se os dados não puderem ser clonados.
    */
   record(type, description, data = {}) {
     if (typeof type !== 'string' || type.trim().length === 0) {
@@ -46,12 +46,12 @@ export class EventLog {
     return structuredClone(event);
   }
 
-  /** @returns {Array<object>} A deep copy of the entire event history. */
+  /** @returns {Array<object>} Cópia profunda de todo o histórico de eventos. */
   getEvents() {
     return structuredClone(this.#events);
   }
 
-  /** Clear the history and restart sequential IDs at 1. */
+  /** Limpa o histórico e reinicia os IDs sequenciais em 1. */
   clear() {
     this.#events = [];
     this.#nextId = 1;

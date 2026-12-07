@@ -39,7 +39,7 @@ const invalidTextValues = [
 for (const attribute of ['id', 'name', 'type']) {
   test(`Resource rejects invalid ${attribute} values`, () => {
     for (const value of invalidTextValues) {
-      // An undefined optional type selects the documented default.
+      // Um tipo opcional undefined seleciona o valor padrão documentado.
       if (attribute === 'type' && value === undefined) {
         continue;
       }

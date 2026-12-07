@@ -108,7 +108,7 @@ const scenarios = [
   },
 ];
 
-/** @returns {Array<{id: string, name: string, description: string, totalSteps: number}>} Fresh metadata. */
+/** @returns {Array<{id: string, name: string, description: string, totalSteps: number}>} Metadados novos. */
 export function listScenarios() {
   return scenarios.map(({ id, name, description, operations }) => ({
     id, name, description, totalSteps: operations.length,
@@ -116,10 +116,10 @@ export function listScenarios() {
 }
 
 /**
- * @param {string} id The exact scenario identifier from listScenarios().
- * @returns {{id: string, name: string, description: string, operations: object[]}} A deep copy.
- * @throws {TypeError} If the identifier is invalid.
- * @throws {Error} If the scenario does not exist.
+ * @param {string} id Identificador exato de um cenário retornado por listScenarios().
+ * @returns {{id: string, name: string, description: string, operations: object[]}} Cópia profunda.
+ * @throws {TypeError} Se o identificador for inválido.
+ * @throws {Error} Se o cenário não existir.
  */
 export function getScenario(id) {
   if (typeof id !== 'string' || id.trim().length === 0) {

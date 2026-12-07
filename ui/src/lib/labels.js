@@ -1,7 +1,7 @@
 /**
- * Portuguese labels for the values produced by the simulation engine.
- * Unknown values fall back to the original text, so new engine values never
- * break the interface.
+ * Rótulos em português para os valores produzidos pelo motor de simulação.
+ * Valores desconhecidos mantêm o texto original, para que novos valores do motor
+ * não impeçam o funcionamento da interface.
  */
 
 export const eventLabels = Object.freeze({
@@ -107,7 +107,7 @@ export function scenarioLabel(scenario) {
 }
 
 /**
- * Describe a scenario operation in Portuguese.
+ * Descreve uma operação de cenário em português.
  * @param {{type: string, processId?: string, resourceId?: string,
  *   options?: object}} operation
  * @returns {string}
@@ -133,8 +133,8 @@ export function describeOperation(operation) {
 }
 
 /**
- * Describe an event in Portuguese from its type and data, instead of the
- * engine's English description.
+ * Descreve um evento em português a partir de seu tipo e de seus dados,
+ * em vez de usar a descrição em inglês fornecida pelo motor.
  * @param {{type: string, data: object}} event
  * @returns {string}
  */

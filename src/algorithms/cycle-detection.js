@@ -3,27 +3,27 @@ const GRAY = 1;
 const BLACK = 2;
 
 /**
- * Find cycles with a three-color depth-first search over the whole graph,
- * without changing it. Roots follow vertex insertion order and neighbors
- * follow their insertion order. An explicit stack replaces recursion, using
- * the same resumable frames as dfs().
+ * Encontra ciclos com uma busca em profundidade de três cores em todo o grafo,
+ * sem modificá-lo. As raízes e os vizinhos seguem suas ordens de inserção.
+ * Uma pilha explícita substitui a recursão, retomando a exploração de cada vértice
+ * com a mesma abordagem usada em dfs().
  *
- * WHITE vertices are undiscovered, GRAY ones are on the current path and
- * BLACK ones are finished. An edge to a GRAY vertex is a back edge: the cycle
- * is the current path from that vertex to the current one. A self-loop yields
- * a one-vertex cycle. One cycle is reported per back edge, so in a general
- * graph not every elementary cycle is listed. When every vertex has
- * out-degree at most 1, as in a wait-for graph, the cycles are disjoint and
- * each one is reported exactly once.
+ * WHITE indica vértices não descobertos; GRAY, os que estão no caminho atual;
+ * BLACK, os já finalizados. Uma aresta para um vértice GRAY é de retorno: o ciclo
+ * é o trecho do caminho atual entre esse vértice e o vértice em exploração.
+ * Um laço produz um ciclo de um vértice. Cada aresta de retorno gera um ciclo;
+ * por isso, nem todos os ciclos elementares são listados em grafos gerais.
+ * Quando o grau de saída de cada vértice é no máximo 1, como no grafo de espera,
+ * os ciclos são disjuntos e cada um é informado exatamente uma vez.
  *
- * Each cycle starts at the vertex where the back edge points and follows the
- * edges in order, without repeating its first vertex at the end.
+ * Cada ciclo começa no destino da aresta de retorno e segue as arestas em ordem,
+ * sem repetir o primeiro vértice ao final.
  *
  * @param {import('../structures/directed-graph.js').DirectedGraph} graph
  * @returns {{hasCycle: boolean, cycles: string[][], visitedCount: number,
- *   examinedEdges: number}} Fresh collections for this search.
- * @description Time O(V + E) plus the size of the reported cycles,
- *   space O(V + E).
+ *   examinedEdges: number}} Coleções novas para esta busca.
+ * @description Tempo O(V + E) mais o tamanho dos ciclos retornados;
+ *   espaço O(V + E).
  */
 export function findCycles(graph) {
   const colors = new Map();

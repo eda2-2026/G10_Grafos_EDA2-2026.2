@@ -17,7 +17,7 @@ function createManager(processes, resources) {
   return manager;
 }
 
-/** Each process holds its own resource, then requests the next one. */
+/** Cada processo adquire seu próprio recurso e depois solicita o próximo. */
 function createCircularWait(manager, processes, resources) {
   processes.forEach((processId, index) => manager.requestResource(processId, resources[index]));
   processes.forEach((processId, index) => {
@@ -25,7 +25,7 @@ function createCircularWait(manager, processes, resources) {
   });
 }
 
-/** P4 holds R4, then waits for R1 inside the P1 <-> P2 deadlock. */
+/** P4 adquire R4 e depois aguarda R1, que pertence ao deadlock P1 <-> P2. */
 function createDocumentExample() {
   const manager = createManager(['P1', 'P2', 'P4'], ['R1', 'R2', 'R4']);
   createCircularWait(manager, ['P1', 'P2'], ['R1', 'R2']);

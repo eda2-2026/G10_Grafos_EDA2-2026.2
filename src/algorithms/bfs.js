@@ -1,20 +1,20 @@
 /**
- * Traverse outgoing edges in breadth-first order without changing the graph.
- * Neighbors are discovered in insertion order and queued exactly once.
+ * Percorre as arestas de saída em largura, sem alterar o grafo.
+ * Os vizinhos são descobertos na ordem de inserção e entram na fila uma única vez.
  *
- * Only reachable vertices appear in the result. The start has distance 0 and
- * predecessor null; other predecessors follow first discovery, breaking ties
- * by neighbor insertion order. Every outgoing edge of a visited vertex counts
- * as examined, including edges to already discovered vertices and self-loops.
+ * Somente vértices alcançáveis aparecem no resultado. A origem tem distância 0 e
+ * predecessor null; os demais predecessores correspondem à primeira descoberta,
+ * com desempate pela ordem de inserção dos vizinhos. Cada aresta de saída de um
+ * vértice visitado é contada, inclusive laços e destinos já descobertos.
  *
  * @param {import('../structures/directed-graph.js').DirectedGraph} graph
- * @param {string} startVertex An existing vertex identifier.
+ * @param {string} startVertex Identificador de um vértice existente.
  * @returns {{order: string[], distances: Map<string, number>,
  *   predecessors: Map<string, string|null>, visitedCount: number,
- *   examinedEdges: number}} Fresh collections for this traversal.
- * @throws {TypeError} If the start identifier is invalid.
- * @throws {Error} If the start vertex does not exist.
- * @description Time O(V + E), space O(V), for the reachable subgraph.
+ *   examinedEdges: number}} Coleções novas para esta busca.
+ * @throws {TypeError} Se o identificador da origem for inválido.
+ * @throws {Error} Se o vértice de origem não existir.
+ * @description Tempo O(V + E) e espaço O(V) para o subgrafo alcançável.
  */
 export function bfs(graph, startVertex) {
   if (!graph.hasVertex(startVertex)) {

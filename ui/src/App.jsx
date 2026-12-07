@@ -9,6 +9,7 @@ import ResolutionPanel from './components/ResolutionPanel.jsx';
 import EventHistory from './components/EventHistory.jsx';
 import MetricsPanel from './components/MetricsPanel.jsx';
 import { buildAllocationView, buildWaitForView } from './lib/view-model.js';
+import { runEngineOperation } from './lib/engine-operation.js';
 
 export default function App() {
   const engineRef = useRef(null);
@@ -22,20 +23,14 @@ export default function App() {
   const [notice, setNotice] = useState(null);
 
   /**
-   * Run one engine operation. On success the whole view is refreshed from the
-   * engine; on failure the engine is unchanged and the error is shown.
+   * Atualiza toda a interface após sucesso ou falha, inclusive em execuções parcialmente concluídas.
    */
   const run = useCallback((operation, successMessage) => {
-    try {
-      const result = operation(engine);
-      setSnapshot(engine.getSnapshot());
-      setHistory(engine.getHistory());
-      setNotice(successMessage ? { kind: 'ok', text: successMessage(result) } : null);
-      return true;
-    } catch (error) {
-      setNotice({ kind: 'error', text: `Operação inválida: ${error.message}` });
-      return false;
-    }
+    const outcome = runEngineOperation(engine, operation, successMessage);
+    setSnapshot(outcome.snapshot);
+    setHistory(outcome.history);
+    setNotice(outcome.notice);
+    return outcome.success;
   }, [engine]);
 
   const allocationView = buildAllocationView(snapshot);

@@ -1,21 +1,21 @@
 /**
- * Traverse outgoing edges in depth-first discovery order without changing the
- * graph. An explicit stack resumes each vertex at its next outgoing edge,
- * preserving recursive DFS order without using the JavaScript call stack.
+ * Percorre as arestas de saída em profundidade, sem alterar o grafo.
+ * Uma pilha explícita retoma cada vértice a partir da próxima aresta de saída,
+ * preservando a ordem da DFS recursiva sem usar a pilha de chamadas do JavaScript.
  *
- * Only reachable vertices appear in the result. The start's predecessor is
- * null; each other predecessor is the vertex that first discovers it. Every
- * outgoing edge of a visited vertex counts as examined exactly once, including
- * edges to already discovered vertices and self-loops.
+ * Somente vértices alcançáveis aparecem no resultado. O predecessor da origem é
+ * null; para cada outro vértice, é aquele que o descobre primeiro. Cada aresta de
+ * saída de um vértice visitado é contada exatamente uma vez, inclusive laços e
+ * arestas para destinos já descobertos.
  *
  * @param {import('../structures/directed-graph.js').DirectedGraph} graph
- * @param {string} startVertex An existing vertex identifier.
+ * @param {string} startVertex Identificador de um vértice existente.
  * @returns {{order: string[], predecessors: Map<string, string|null>,
- *   visitedCount: number, examinedEdges: number}} Fresh traversal collections.
- * @throws {TypeError} If the start identifier is invalid.
- * @throws {Error} If the start vertex does not exist.
- * @description Time O(V + E), space O(V + E), for the reachable subgraph.
- * Stack frames retain neighbor arrays copied by the graph's public interface.
+ *   visitedCount: number, examinedEdges: number}} Coleções novas para a busca.
+ * @throws {TypeError} Se o identificador da origem for inválido.
+ * @throws {Error} Se o vértice de origem não existir.
+ * @description Tempo e espaço O(V + E) para o subgrafo alcançável.
+ * Os registros da pilha mantêm os arrays de vizinhos copiados pela interface pública.
  */
 export function dfs(graph, startVertex) {
   if (!graph.hasVertex(startVertex)) {

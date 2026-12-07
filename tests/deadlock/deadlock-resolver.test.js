@@ -23,7 +23,7 @@ function createManager(processes, resources) {
   return manager;
 }
 
-/** Each process holds its own resource, then requests the next one. */
+/** Cada processo adquire seu próprio recurso e depois solicita o próximo. */
 function createCircularWait(manager, processes, resources) {
   processes.forEach((processId, index) => manager.requestResource(processId, resources[index]));
   processes.forEach((processId, index) => {
@@ -33,8 +33,8 @@ function createCircularWait(manager, processes, resources) {
 }
 
 /**
- * Three-process deadlock where each strategy picks a different victim:
- * P1 has the lowest priority, P2 the fewest resources and P3 is the newest.
+ * Deadlock entre três processos em que cada estratégia escolhe um participante diferente:
+ * P1 tem a menor prioridade, P2 possui menos recursos e P3 é o mais recente.
  */
 function createMixedScenario() {
   const manager = createManager([

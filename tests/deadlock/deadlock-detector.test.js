@@ -16,7 +16,7 @@ function createManager(processes, resources) {
   return manager;
 }
 
-/** Each process holds its own resource, then requests the next one. */
+/** Cada processo adquire seu próprio recurso e depois solicita o próximo. */
 function createCircularWait(processes, resources, manager = createManager(processes, resources)) {
   processes.forEach((processId, index) => manager.requestResource(processId, resources[index]));
   processes.forEach((processId, index) => {
