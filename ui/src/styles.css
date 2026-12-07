@@ -1,0 +1,721 @@
+/*
+ * DeadlockGraph — signal palette.
+ * Process states borrow railway signal colors: red stops (deadlock), amber
+ * warns (blocked by a deadlock), ochre waits (temporary), green runs.
+ */
+:root {
+  --paper: #eef2f0;
+  --sheet: #f8faf9;
+  --ink: #1c2a35;
+  --ink-soft: #4d5d68;
+  --grid: #c7d2d3;
+  --rule: #d8e0e0;
+  --red: #c4122f;
+  --red-wash: #fbe7ea;
+  --amber: #d9730d;
+  --amber-wash: #fcefe0;
+  --ochre: #b8930a;
+  --ochre-wash: #f8f1d6;
+  --green: #2d7a4b;
+  --green-wash: #e3f1e8;
+  --steel: #5c7080;
+
+  --font: 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif;
+  --step--1: 0.8125rem;
+  --step-0: 0.9375rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2rem;
+  --radius-s: 4px;
+  --radius-m: 8px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+h2 {
+  font-size: var(--step-1);
+  line-height: 1.25;
+}
+
+h3 {
+  font-size: var(--step-0);
+  margin-top: 0.75rem;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Layout ---------------------------------------------------------------- */
+
+.app {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.masthead {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1.5rem;
+  align-items: start;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.brand h1 {
+  font-size: var(--step-3);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.brand p {
+  color: var(--ink-soft);
+  margin-top: 0.35rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(250px, 290px) minmax(0, 1fr) minmax(280px, 340px);
+  gap: 1rem;
+  align-items: start;
+}
+
+.column {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  gap: 1rem;
+  align-items: start;
+}
+
+@media (max-width: 1180px) {
+  .workspace {
+    grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
+  }
+
+  .analysis {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .masthead,
+  .workspace,
+  .ledger {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Panels and forms ------------------------------------------------------ */
+
+.panel {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  padding: 1rem;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+
+.form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.form + .form {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.5rem;
+}
+
+label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+input,
+select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--grid);
+  border-radius: var(--radius-s);
+  background: #fff;
+  color: var(--ink);
+  font-size: var(--step-0);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+button {
+  padding: 0.45rem 0.8rem;
+  border: 1px solid var(--ink);
+  border-radius: var(--radius-s);
+  background: var(--sheet);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+button:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+button.primary {
+  background: var(--ink);
+  color: var(--sheet);
+}
+
+button.primary:hover:not(:disabled) {
+  background: #2f4352;
+}
+
+button.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+button.danger:hover:not(:disabled) {
+  background: var(--red);
+  color: #fff;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.link-button {
+  border: none;
+  background: none;
+  text-decoration: underline;
+  padding: 0;
+}
+
+.link-button:hover:not(:disabled) {
+  background: none;
+  color: inherit;
+}
+
+.button-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.4rem;
+}
+
+.muted {
+  color: var(--ink-soft);
+}
+
+.empty {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+
+.tag {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+/* Scenario bar ---------------------------------------------------------- */
+
+.scenario-bar {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.scenario-pick,
+.scenario-run {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: end;
+}
+
+.scenario-pick {
+  align-items: center;
+}
+
+.scenario-pick label {
+  font-size: var(--step-0);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.scenario-pick select {
+  flex: 1 1 220px;
+  max-width: 320px;
+  width: auto;
+}
+
+.scenario-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.75rem;
+  align-items: center;
+}
+
+.scenario-status progress {
+  width: 140px;
+  accent-color: var(--ink);
+}
+
+.scenario-description {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+}
+
+/* Notices --------------------------------------------------------------- */
+
+.notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-m);
+  border-left: 6px solid;
+}
+
+.notice-ok {
+  background: var(--green-wash);
+  border-color: var(--green);
+}
+
+.notice-error {
+  background: var(--red-wash);
+  border-color: var(--red);
+}
+
+/* Graphs ---------------------------------------------------------------- */
+
+.graph-card {
+  margin: 0;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+
+.graph-card figcaption {
+  padding: 0.8rem 1rem 0.5rem;
+}
+
+.graph-card figcaption p {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.graph-canvas {
+  /* Engineering grid: the one decorative signature of the interface. */
+  background-color: #fbfcfc;
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border-block: 1px solid var(--rule);
+  aspect-ratio: 640 / 300;
+  display: grid;
+}
+
+.graph-canvas svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.graph-empty {
+  place-self: center;
+  padding: 1rem;
+  text-align: center;
+}
+
+.edge {
+  fill: none;
+  stroke: var(--steel);
+  stroke-width: 2;
+}
+
+.edge-request {
+  stroke-dasharray: 6 5;
+}
+
+.edge-cycle {
+  stroke: var(--red);
+  stroke-width: 3;
+}
+
+.arrow-plain {
+  fill: var(--steel);
+}
+
+.arrow-cycle {
+  fill: var(--red);
+}
+
+.node circle,
+.node rect {
+  stroke-width: 3;
+}
+
+.node text {
+  text-anchor: middle;
+  font-family: var(--font);
+  font-weight: 700;
+  font-size: 13px;
+  fill: var(--ink);
+}
+
+.node-resource rect {
+  fill: #fff;
+  stroke: var(--ink);
+}
+
+.node.impact-deadlocked circle {
+  fill: var(--red);
+  stroke: #8e0d22;
+}
+
+.node.impact-deadlocked text {
+  fill: #fff;
+}
+
+.node.impact-indirectly-blocked circle {
+  fill: var(--amber-wash);
+  stroke: var(--amber);
+}
+
+.node.impact-waiting circle {
+  fill: var(--ochre-wash);
+  stroke: var(--ochre);
+}
+
+.node.impact-active circle {
+  fill: var(--green-wash);
+  stroke: var(--green);
+}
+
+.legend {
+  list-style: none;
+  margin: 0;
+  padding: 0.6rem 1rem 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid;
+}
+
+.swatch-line,
+.swatch-dashed,
+.swatch-cycle {
+  width: 26px;
+  height: 0;
+  border-radius: 0;
+  border-width: 2px 0 0;
+  border-color: var(--steel);
+}
+
+.swatch-dashed {
+  border-top-style: dashed;
+}
+
+.swatch-cycle {
+  border-top-width: 3px;
+  border-color: var(--red);
+}
+
+.swatch-impact-deadlocked,
+.dot.impact-deadlocked {
+  background: var(--red);
+  border-color: #8e0d22;
+}
+
+.swatch-impact-indirectly-blocked,
+.dot.impact-indirectly-blocked {
+  background: var(--amber-wash);
+  border-color: var(--amber);
+}
+
+.swatch-impact-waiting,
+.dot.impact-waiting {
+  background: var(--ochre-wash);
+  border-color: var(--ochre);
+}
+
+.swatch-impact-active,
+.dot.impact-active {
+  background: var(--green-wash);
+  border-color: var(--green);
+}
+
+/* Entity lists ---------------------------------------------------------- */
+
+.entity-list,
+.impact-list,
+.deadlock-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.entity-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.5rem;
+}
+
+.entity-list li.finished {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+  text-decoration-color: var(--grid);
+}
+
+.entity-list li.finished .tag {
+  text-decoration: none;
+}
+
+.dot,
+.square {
+  width: 12px;
+  height: 12px;
+  border: 2px solid;
+  border-radius: 50%;
+  flex: none;
+}
+
+.dot.finished {
+  border-color: var(--grid);
+  background: transparent;
+}
+
+.square {
+  border-radius: 2px;
+  border-color: var(--ink);
+  background: #fff;
+}
+
+/* Deadlock verdict ------------------------------------------------------ */
+
+.verdict {
+  border-left: 6px solid;
+}
+
+.verdict-clear {
+  border-left-color: var(--green);
+}
+
+.verdict-alarm {
+  border-left-color: var(--red);
+  background: linear-gradient(var(--red-wash), var(--sheet) 120px);
+}
+
+.verdict-alarm > h2 {
+  color: var(--red);
+  font-size: var(--step-2);
+}
+
+.deadlock-list li {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.cycle-path {
+  font-weight: 700;
+  font-size: var(--step-1);
+  line-height: 1.6;
+}
+
+.cycle-path .arrow {
+  color: var(--red);
+}
+
+.vertex-resource {
+  padding: 0 0.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.impact-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-left: 4px solid var(--amber);
+  background: var(--amber-wash);
+  border-radius: 0 var(--radius-s) var(--radius-s) 0;
+}
+
+/* Resolution ------------------------------------------------------------ */
+
+.result {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.5rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.result h3 {
+  margin-top: 0;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--step--1);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+thead th {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.num {
+  text-align: right;
+}
+
+/* History and metrics --------------------------------------------------- */
+
+.history {
+  max-height: 340px;
+  overflow: hidden;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.event-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+}
+
+.event {
+  display: grid;
+  grid-template-columns: 2.5rem 13rem minmax(0, 1fr);
+  gap: 0.5rem;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--rule);
+  border-left: 4px solid transparent;
+}
+
+.event-id {
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.event-alarm {
+  border-left-color: var(--red);
+}
+
+.event-warn {
+  border-left-color: var(--ochre);
+}
+
+.event-ok {
+  border-left-color: var(--green);
+}
+
+@media (max-width: 760px) {
+  .event {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .event > span:last-child {
+    grid-column: 2;
+  }
+}
+
+.metrics dl {
+  margin: 0;
+  display: grid;
+  gap: 0;
+}
+
+.metrics dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.metrics dt {
+  color: var(--ink-soft);
+}
+
+.metrics dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
