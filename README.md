@@ -11,6 +11,10 @@
 | 241011054 | Enzo Menali Vettorato |
 | 241025971 | Paulo Vitor Gomes |
 
+### Vídeo de apresentação
+
+https://drive.google.com/file/d/1hDCH8bmqqdWmmdt8xZrt1uWj2FfV9_jq/view?usp=sharing
+
 ## Sobre
 
 O DeadlockGraph simula processos que disputam recursos compartilhados. Ele detecta deadlocks, mostra quais processos são afetados por eles e aplica estratégias para resolvê-los, usando grafos.
@@ -146,6 +150,4 @@ Os 339 testes rodam com o Node Test Runner:
 - A resolução é sempre por **encerramento** de processos: não há preempção nem rollback.
 - Para manter os eventos em tempo real, o motor refaz a detecção depois de cada operação. Isso basta para a escala do simulador, que tem dezenas de processos; os custos em escala maior estão em [complexidade.md](docs/complexidade.md).
 
-### Vídeo de apresentação
 
-Link: *a adicionar após a gravação.*
